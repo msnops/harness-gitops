@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config-configmap-env-{{ .Values.cluster.name }}
+data:
+  broker: {{ .Values.cluster.broker | quote }}
+  path: {{ .Values.configDataPath | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config-configmap-mount-{{ .Values.cluster.name }}
+data:
+  config.yaml: |
+    {{ .Values.configData | toYaml | nindent 4 }}

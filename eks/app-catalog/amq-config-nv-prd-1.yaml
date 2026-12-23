@@ -1,0 +1,7 @@
+app:
+  name: amq-config-nv-prd-1
+  chartPath: eks/apps/rabbitmq-config
+  namespace: sysprd1
+  releaseName: amq-config-nv-prd-1
+  valuesFile: amq-config-nv-prd-1.yaml
+  syncWave: "10"

@@ -1,0 +1,10 @@
+vpcId: vpc-0b933697ce9d315c3
+
+nlbSecurityGroup: sg-05319eb81e4b21b56
+
+targetGroups:
+  http:
+    name: nlb-eks-ptp-nv-prd-1-tcp-80
+
+  https:
+    name: nlb-eks-ptp-nv-prd-1-tcp-443

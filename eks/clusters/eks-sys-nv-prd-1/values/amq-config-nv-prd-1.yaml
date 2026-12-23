@@ -1,0 +1,30 @@
+cluster:
+  name: "amq-nv-prd-1"
+  broker: "b-06868d5d-c27a-4c3c-8fcb-e24fb8883af5.mq.us-east-1.on.aws"
+  secret: "amq-sysadmin"
+
+configData:
+  vhosts:
+    - name: amq-dwlprd1
+      users:
+        - cust-dwlprd1
+        - ptp-dwlprd1
+      queues:
+        - test
+        - us.acats.requests
+        - us.acats.responses
+        - us.acats.status-changes
+        - us.activity.events
+        - us.activity.requests
+        - us.activity.responses
+        - us.corporate-actions.requests
+        - us.corporate-actions.responses
+        - us.onboarding.requests
+        - us.onboarding.responses
+        - us.outbound.events
+
+userSecrets:
+  - userName: cust-dwlprd1
+    secretName: amq-cust-dwlprd1
+  - userName: ptp-dwlprd1
+    secretName: amq-ptp-dwlprd1

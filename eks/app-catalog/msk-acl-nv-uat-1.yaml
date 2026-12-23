@@ -1,0 +1,7 @@
+app:
+  name: msk-acl-nv-uat-1
+  chartPath: eks/apps/msk-acl
+  namespace: sysuat1
+  releaseName: msk-acl-nv-uat-1
+  valuesFile: msk-acl-nv-uat-1.yaml
+  syncWave: "10"

@@ -1,0 +1,20 @@
+cluster:
+  name: ""
+  broker: ""
+  secret: ""
+
+cronjob:
+  schedule: "0 0 * * *"
+
+configDataPath: "/app/config.yaml"
+
+configData:
+  vhosts: []
+
+userSecrets:
+  - userName: ""
+    secretName: ""
+
+image:
+  repository: "ptp-docker-dev.docker.fis.dev/systems/rabbitmq-config"
+  pullSecret: "artifactory-regcred"

@@ -1,0 +1,50 @@
+namespaces:
+  monitoring: {}
+
+global:
+  environment: prd
+
+vault:
+  address: https://hcv.fiscloudservices.com
+  namespacePrefix: CaaS-Parent/A18708-FIS_Post_Trade_Processing_Platform
+  kvPath: kv
+  kvVersion: v2
+  skipTLSVerify: false
+
+defaults:
+  audiences:
+    - https://kubernetes.default.svc
+  tokenExpirationSeconds: 600
+  sharedVaultNamespace: multi_client
+
+argocd:
+  syncWaves:
+    namespaces: "-30"
+    vaultSecretsOperator: "-20"
+    platformSecrets: "-10"
+    applications: "0"
+
+
+artifactory:
+  dockerRegistry: ptp-docker-snapshot-local.docker.fis.dev
+  dockerUsername: svcacct-ptp-caas-snapshot
+  dockerPasswordKey: token
+
+nginxIngress:
+  requiredSecrets:
+    - artifactory-regcred
+    - nginx-default-tls
+
+# Apps enabled for ALL clusters in prd environment
+environmentApps:
+  - namespaces
+  - external-secrets-operator
+  - platform-secrets
+  - storageclass
+  - aws-load-balancer-controller
+  - cluster-autoscaler
+  - nginx-ingress
+  - nginx-targetgroupbinding
+  - hello-world
+
+    #- nginx-ingress

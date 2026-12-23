@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: msk-acl-cronjob-{{ .Values.cluster.name }}
+spec:
+  schedule: {{ .Values.cronjob.schedule | quote }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          imagePullSecrets:
+            - name: {{ .Values.image.pullSecret | quote }}
+          restartPolicy: Never
+          containers:
+            - name: msk-acl-cronjob-{{ .Values.cluster.name }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              env:
+                - name: KAFKA_BOOTSTRAP_SERVERS
+                  valueFrom:
+                    configMapKeyRef:
+                      name: msk-acl-configmap-{{ .Values.cluster.name }}
+                      key: bootstrap_servers
+                - name: KAFKA_ACL_USERS
+                  valueFrom:
+                    configMapKeyRef:
+                      name: msk-acl-configmap-{{ .Values.cluster.name }}
+                      key: acl_users
+                - name: KAFKA_SASL_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.cluster.secret }}
+                      key: username
+                - name: KAFKA_SASL_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.cluster.secret }}
+                      key: password

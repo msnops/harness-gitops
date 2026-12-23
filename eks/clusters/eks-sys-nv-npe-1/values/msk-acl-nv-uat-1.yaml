@@ -1,0 +1,6 @@
+cluster:
+  name: "msk-nv-uat-1"
+  servers: "b-1.msknvuat1.ggk4v4.c11.kafka.us-east-1.amazonaws.com:9096,b-2.msknvuat1.ggk4v4.c11.kafka.us-east-1.amazonaws.com:9096,b-3.msknvuat1.ggk4v4.c11.kafka.us-east-1.amazonaws.com:9096"
+  secret: msk-sysadmin
+  users: |
+    spdwluat1

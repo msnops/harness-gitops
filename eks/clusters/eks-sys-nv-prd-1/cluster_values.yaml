@@ -1,0 +1,20 @@
+cluster:
+  name: eks-sys-nv-prd-1
+  environment: prd
+  server: https://kubernetes.default.svc
+  project: eks-sys-nv-prd-1-project
+  gitopsAgentId: eks_sys_nv_prd_1_gitops_agent
+
+# Comma-separated list from environment (loaded at runtime)
+# This gets populated by merging environment.yaml
+clusterApps:
+  hello-world: true
+  msk-acl-nv-prd-1: true
+  amq-config-nv-prd-1: true
+
+# Cluster-level overrides (disable specific apps for THIS cluster)
+disabledApps:
+#- external-dns
+
+# Add cluster-specific apps not in environment
+additionalApps: []

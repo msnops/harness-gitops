@@ -1,0 +1,7 @@
+app:
+  name: amq-config-nv-uat-1
+  chartPath: eks/apps/rabbitmq-config
+  namespace: sysuat1
+  releaseName: amq-config-nv-uat-1
+  valuesFile: amq-config-nv-uat-1.yaml
+  syncWave: "10"

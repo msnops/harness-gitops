@@ -1,0 +1,20 @@
+cluster:
+  name: ""
+
+vault:
+  server: ""
+  connectionRef: default
+
+serviceAccount:
+  name: vault-auth
+
+defaults:
+  authMount: jwt
+  secretType: kv-v2
+  refreshAfter: 30s
+  sharedVaultNamespace: multi_client
+
+  jwtAudience: vault
+  jwtExpirationSeconds: 600
+
+secretConsumers: {}

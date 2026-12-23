@@ -1,0 +1,6 @@
+cluster:
+  name: "msk-nv-prd-1"
+  servers: "b-1.msknvprd1.zels3y.c11.kafka.us-east-1.amazonaws.com:9096,b-2.msknvprd1.zels3y.c11.kafka.us-east-1.amazonaws.com:9096,b-3.msknvprd1.zels3y.c11.kafka.us-east-1.amazonaws.com:9096"
+  secret: msk-sysadmin
+  users: |
+    spdwlprd1

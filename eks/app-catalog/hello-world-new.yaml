@@ -1,0 +1,7 @@
+app:
+  name: hello-world-new
+  chartPath: eks/apps/hello-world
+  namespace: hello-world-new
+  releaseName: hello-world-new
+  valuesFile: hello-world.yaml
+  syncWave: "10"

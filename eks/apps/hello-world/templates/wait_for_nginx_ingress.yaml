@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wait-for-nginx-ingress
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+    argocd.argoproj.io/sync-wave: "-4"
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: pre-sync-sa
+      restartPolicy: Never
+      containers:
+        - name: kubectl
+          image: bitnami/kubectl:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for nginx ingress controller..."
+
+              kubectl wait \
+                --namespace nginx-ingress \
+                --for=condition=available \
+                deployment/nginx-ingress-controller \
+                --timeout=600s
+
+              echo "Nginx ingress is healthy"

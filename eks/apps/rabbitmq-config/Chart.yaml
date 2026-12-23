@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq-config
+description: Configure vhosts users and queues in rabbitmq cluster
+type: application
+version: 0.0.1
+appVersion: "0.0.1"

@@ -1,0 +1,147 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+
+metadata:
+  name: gitops-agent-{{ required "gitopsAgentId is required" .Values.gitopsAgentId | lower | replace "_" "-" }}
+  namespace: {{ required "gitopsNamespace is required" .Values.gitopsNamespace }}
+
+spec:
+  goTemplate: true
+
+  goTemplateOptions:
+    - missingkey=error
+
+  syncPolicy:
+    preserveResourcesOnDeletion: {{ .Values.applicationSet.preserveResourcesOnDeletion | default false }}
+
+  {{- if .Values.applicationSet.progressiveSync.enabled }}
+  strategy:
+    type: RollingSync
+    rollingSync:
+      steps:
+        {{- range .Values.applicationSet.progressiveSync.order }}
+        - matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - {{ . | quote }}
+          maxUpdate: 1
+        {{- end }}
+  {{- end }}
+
+  generators:
+    - matrix:
+        generators:
+
+          - git:
+              repoURL: {{ required "repoURL is required" .Values.repoURL | quote }}
+              revision: {{ .Values.targetRevision | default "main" | quote }}
+              requeueAfterSeconds: {{ .Values.applicationSet.requeueAfterSeconds | default 60 }}
+
+              files:
+                - path: eks/clusters/{{ required "clusterName is required" .Values.clusterName }}/cluster_values.yaml
+
+          - git:
+              repoURL: {{ required "repoURL is required" .Values.repoURL | quote }}
+              revision: {{ .Values.targetRevision | default "main" | quote }}
+              requeueAfterSeconds: {{ .Values.applicationSet.requeueAfterSeconds | default 60 }}
+
+              files:
+{{- $apps := dict }}
+
+{{- range (.Values.environmentApps | default list) }}
+{{- $_ := set $apps . true }}
+{{- end }}
+
+{{- range $name, $enabled := (.Values.clusterApps | default dict) }}
+{{- if $enabled }}
+{{- $_ := set $apps $name true }}
+{{- else }}
+{{- $_ := unset $apps $name }}
+{{- end }}
+{{- end }}
+
+{{- if eq (len $apps) 0 }}
+{{- fail "No applications enabled. Check environmentApps and clusterApps values." }}
+{{- end }}
+
+{{- range $app := keys $apps | sortAlpha }}
+                - path: eks/app-catalog/{{ $app }}.yaml
+{{- end }}
+
+  template:
+    metadata:
+      # <app>-<namespace>-<cluster>
+      name: '{{`{{ printf "%s.%s.%s" .app.name .app.namespace .cluster.name | normalize }}`}}'
+
+      labels:
+        app.kubernetes.io/name: '{{`{{ .app.name }}`}}'
+        gitops.harness.io/namespace: '{{`{{ .app.namespace }}`}}'
+        gitops.harness.io/cluster: '{{`{{ .cluster.name }}`}}'
+        gitops.harness.io/environment: '{{`{{ .cluster.environment }}`}}'
+        gitops.harness.io/gitops-agent-id: '{{`{{ .cluster.gitopsAgentId }}`}}'
+
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+
+    spec:
+      project: '{{`{{ .cluster.project }}`}}'
+
+      sources:
+
+        - repoURL: {{ required "repoURL is required" .Values.repoURL | quote }}
+          targetRevision: {{ .Values.targetRevision | default "main" | quote }}
+          path: '{{`{{ .app.chartPath }}`}}'
+
+          helm:
+            releaseName: '{{`{{ .app.releaseName }}`}}'
+
+            ignoreMissingValueFiles: true
+
+            # Pass nlbSecurityGroup from root app to child apps
+            {{- if .Values.nlbSecurityGroup }}
+            parameters:
+              - name: nlbSecurityGroup
+                value: {{ .Values.nlbSecurityGroup | quote }}
+            {{- end }}
+
+            valueFiles:
+              - values.yaml
+              - '$values/eks/environments/{{`{{ .cluster.environment }}`}}/values.yaml'
+              - '$values/eks/clusters/{{`{{ .cluster.name }}`}}/values/{{`{{ .app.valuesFile }}`}}'
+
+        - repoURL: {{ required "repoURL is required" .Values.repoURL | quote }}
+          targetRevision: {{ .Values.targetRevision | default "main" | quote }}
+          ref: values
+
+      destination:
+        server: '{{`{{ .cluster.server }}`}}'
+        namespace: '{{`{{ .app.namespace }}`}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+
+        retry:
+          limit: 5
+
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
+
+        syncOptions:
+          - CreateNamespace=true
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+
+  templatePatch: |
+    spec:
+      ignoreDifferences:
+        - group: apiextensions.k8s.io
+          kind: CustomResourceDefinition
+          jsonPointers:
+            - /spec/preserveUnknownFields
+

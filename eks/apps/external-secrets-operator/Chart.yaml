@@ -1,0 +1,11 @@
+apiVersion: v2
+name: external-secrets-operator
+description: External Secrets Operator deployment for PTP EKS clusters
+type: application
+version: 0.1.0
+appVersion: "0.20.4"
+
+dependencies:
+  - name: external-secrets
+    version: 0.20.4
+    repository: https://charts.external-secrets.io

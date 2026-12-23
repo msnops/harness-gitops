@@ -1,0 +1,7 @@
+app:
+  name: namespaces
+  namespace: default
+  chartPath: eks/apps/namespaces
+  releaseName: namespaces
+  valuesFile: namespaces.yaml
+  syncWave: "-5"

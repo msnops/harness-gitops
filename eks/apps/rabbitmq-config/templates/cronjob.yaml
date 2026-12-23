@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rabbitmq-config-cronjob-{{ .Values.cluster.name }}
+spec:
+  schedule: {{ .Values.cronjob.schedule | quote }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          imagePullSecrets:
+            - name: {{ .Values.image.pullSecret | quote }}
+          restartPolicy: Never
+          volumes:
+          - name: config-volume
+            configMap:
+              name: rabbitmq-config-configmap-mount-{{ .Values.cluster.name }}
+          containers:
+            - name: rabbitmq-config-cronjob-{{ .Values.cluster.name }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              volumeMounts:
+              - name: config-volume
+                mountPath: {{ .Values.configDataPath | quote }}
+                subPath: config.yaml
+              env:
+                - name: RMQ_HOST
+                  valueFrom:
+                    configMapKeyRef:
+                      name: rabbitmq-config-configmap-env-{{ .Values.cluster.name }}
+                      key: broker
+                - name: RMQ_CONFIG_YAML
+                  valueFrom:
+                    configMapKeyRef:
+                      name: rabbitmq-config-configmap-env-{{ .Values.cluster.name }}
+                      key: path
+                - name: RMQ_ADMIN_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.cluster.secret }}
+                      key: username
+                - name: RMQ_ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.cluster.secret }}
+                      key: password
+                {{- range .Values.userSecrets }}
+                - name: RMQ_USER_PASSWORD_{{ replace "-" "_" .userName }}
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .secretName }}
+                      key: password
+                {{- end }}
+

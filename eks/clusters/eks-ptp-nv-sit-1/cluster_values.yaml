@@ -1,0 +1,16 @@
+cluster:
+  name: eks-ptp-nv-sit-1
+  environment: sit
+  server: https://kubernetes.default.svc
+  project: eks-ptp-nv-sit-1-project
+  gitopsAgentId: eks_ptp_nv_sit_1_gitops_agent
+  
+# Comma-separated list from environment (loaded at runtime)
+# This gets populated by merging environment.yaml
+# Cluster-level overrides (disable specific apps for THIS cluster)
+disabledApps: 
+#- external-dns
+  
+# Add cluster-specific apps not in environment
+additionalApps: []
+

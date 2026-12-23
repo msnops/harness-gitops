@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: msk-acl-configmap-{{ .Values.cluster.name }}
+data:
+  bootstrap_servers: {{ .Values.cluster.servers | quote }}
+  acl_users: {{ .Values.cluster.users | quote }}

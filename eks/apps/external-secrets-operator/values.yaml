@@ -1,0 +1,70 @@
+external-secrets:
+  installCRDs: true
+  crds:
+    annotations:
+      argocd.argoproj.io/sync-options: ServerSideApply=true
+
+  global:
+    imagePullSecrets:
+      - name: artifactory-regcred
+
+  image:
+    repository: ghcr.io/external-secrets/external-secrets
+    pullPolicy: IfNotPresent
+
+  serviceAccount:
+    create: true
+    name: external-secrets
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 128Mi
+
+  certController:
+    image:
+      repository: ghcr.io/external-secrets/external-secrets
+      pullPolicy: IfNotPresent
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 64Mi
+
+  webhook:
+    image:
+      repository: ghcr.io/external-secrets/external-secrets
+      pullPolicy: IfNotPresent
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 64Mi
+
+vault:
+  address: ""
+  namespacePrefix: ""
+  kvPath: kv
+  kvVersion: v2
+  skipTLSVerify: false
+
+serviceAccount:
+  name: default
+
+defaults:
+  authMount: jwt
+  audiences:
+    - https://kubernetes.default.svc
+  tokenExpirationSeconds: 600
+  sharedVaultNamespace: multi_client
+
+artifactory:
+  secretIdentifier: external_secrets_artifactory_dockerconfig
+
+secretConsumers: {}
