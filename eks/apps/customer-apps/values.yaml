@@ -1,0 +1,10 @@
+# Apps that cust.yml is allowed to request
+catalog:
+  hello-world:
+    chartPath: eks/apps/hello-world
+    parameters:
+      waitForNginx.enabled: "false"
+      ingress.enabled: "false"
+      smokeTest.enabled: "false"
+  nginx:
+    chartPath: eks/apps/nginx

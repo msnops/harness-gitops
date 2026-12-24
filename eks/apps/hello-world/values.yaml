@@ -36,3 +36,13 @@ resources:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+
+waitForNginx:
+  enabled: true
+
+ingress:
+  enabled: false
+
+smokeTest:
+  enabled: false

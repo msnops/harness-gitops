@@ -139,7 +139,7 @@ spec:
 
   templatePatch: |
     spec:
-    {{`{{- if eq .app.name "namespaces" }}`}}
+    {{`{{- if or (eq .app.name "namespaces") (eq .app.name "customer-apps") }}`}}
       sources:
         - repoURL: {{ .Values.repoURL | quote }}
           targetRevision: {{ .Values.targetRevision | default "main" | quote }}
@@ -150,6 +150,16 @@ spec:
             parameters:
               - name: customerNamespaces.cluster
                 value: '{{`{{ .cluster.name }}`}}'
+              - name: server
+                value: '{{`{{ .cluster.server }}`}}'
+              - name: project
+                value: '{{`{{ .cluster.project }}`}}'
+              - name: environment
+                value: '{{`{{ .cluster.environment }}`}}'
+              - name: repoURL
+                value: {{ .Values.repoURL | quote }}
+              - name: targetRevision
+                value: {{ .Values.targetRevision | default "main" | quote }}
             valueFiles:
               - values.yaml
               - '$values/eks/environments/{{`{{ .cluster.environment }}`}}/values.yaml'

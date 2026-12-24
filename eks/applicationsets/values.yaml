@@ -17,6 +17,7 @@ applicationSet:
     enabled: true
     order:
       - namespaces
+      - customer-apps
       - vault-secrets-operator
       - external-secrets-operator
       - platform-secrets

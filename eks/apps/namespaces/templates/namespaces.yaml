@@ -10,9 +10,10 @@
 {{- range $cust, $c := $summary }}
 {{- /* A cluster only takes customers of its own platform and region */}}
 {{- if and (eq $c.platform $.Values.customerNamespaces.platform) (eq $c.default_short_region $.Values.customerNamespaces.region) }}
-{{- /* No clusters list for this env means every matching cluster */}}
-{{- $only := index ($c.clusters | default dict) $key }}
-{{- if or (not $only) (has $.Values.customerNamespaces.cluster $only) }}
+{{- /* eks_cluster: one number, or a number per env. Defaults to 1 */}}
+{{- $n := $c.eks_cluster }}
+{{- if kindIs "map" $n }}{{- $n = index $n $key }}{{- end }}
+{{- if eq (toString ($n | default 1)) ($.Values.customerNamespaces.cluster | splitList "-" | last) }}
 {{- range $code := index $c.env_codes $key }}
 {{- $_ := set $all (printf "%s%s%v" $cust $suffix $code) true }}
 {{- end }}

@@ -1,0 +1,7 @@
+app:
+  name: customer-apps
+  namespace: sys-gitops
+  chartPath: eks/apps/customer-apps
+  releaseName: customer-apps
+  valuesFile: namespaces.yaml
+  syncWave: "-4"

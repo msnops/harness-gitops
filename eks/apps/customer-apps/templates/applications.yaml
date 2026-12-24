@@ -1,0 +1,62 @@
+{{- with .Values.customerNamespaces }}
+{{- $cn := . }}
+{{- $summary := required "cust.yml has no cust_summary key, or was not loaded" $.Values.cust_summary }}
+{{- range $suffix, $key := $cn.envs }}
+{{- range $cust, $c := $summary }}
+{{- $n := $c.eks_cluster }}
+{{- if kindIs "map" $n }}{{- $n = index $n $key }}{{- end }}
+{{- if and (eq $c.platform $cn.platform) (eq $c.default_short_region $cn.region) (eq (toString ($n | default 1)) ($cn.cluster | splitList "-" | last)) }}
+{{- range $code := index $c.env_codes $key }}
+{{- $ns := printf "%s%s%v" $cust $suffix $code }}
+{{- range $app := index ($c.apps | default dict) (printf "%s%v" $key $code) }}
+{{- $def := index $.Values.catalog $app }}
+{{- if not $def }}{{- fail (printf "%s: app %q is not in the customer-apps catalog" $cust $app) }}{{- end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ printf "%s.%s.%s" $app $ns $cn.cluster }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    gitops.harness.io/namespace: {{ $ns }}
+    gitops.harness.io/cluster: {{ $cn.cluster }}
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ $.Values.project }}
+  sources:
+    - repoURL: {{ $.Values.repoURL }}
+      targetRevision: {{ $.Values.targetRevision }}
+      path: {{ $def.chartPath }}
+      helm:
+        releaseName: {{ $app }}
+        ignoreMissingValueFiles: true
+        valueFiles:
+          - values.yaml
+          - $values/eks/environments/{{ $.Values.environment }}/values.yaml
+          - $values/eks/clusters/{{ $cn.cluster }}/values/{{ $app }}.yaml
+        parameters:
+          - name: global.clusterName
+            value: {{ $cn.cluster | quote }}
+          {{- range $name, $value := $def.parameters }}
+          - name: {{ $name }}
+            value: {{ $value | quote }}
+          {{- end }}
+    - repoURL: {{ $.Values.repoURL }}
+      targetRevision: {{ $.Values.targetRevision }}
+      ref: values
+  destination:
+    server: {{ $.Values.server }}
+    namespace: {{ $ns }}
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
