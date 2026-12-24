@@ -4,9 +4,6 @@ namespaces:
 global:
   environment: sit
 
-vault:
-  address: https://hcv.fiscloudservices.com
-
 argocd:
   syncWaves:
     namespaces: "-30"
@@ -14,13 +11,6 @@ argocd:
     platformSecrets: "-10"
     applications: "0"
 
-serviceAccount:
-  name: vault-auth
-
-artifactory:
-  dockerRegistry: ptp-docker-snapshot-local.docker.fis.dev
-  dockerUsername: svcacct-ptp-caas-snapshot
-  dockerPasswordKey: token
 
 nginxIngress:
   requiredSecrets:
