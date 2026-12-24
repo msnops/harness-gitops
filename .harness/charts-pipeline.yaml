@@ -1,0 +1,78 @@
+pipeline:
+  name: helm-charts
+  identifier: helm_charts
+  orgIdentifier: default
+  projectIdentifier: argocd
+  variables:
+  - name: helmRegistry
+    type: String
+    value: REPLACE_REGISTRY_IP:5000/helm
+  properties:
+    ci:
+      codebase:
+        connectorRef: REPLACE_GITHUB_CONNECTOR
+        repoName: harness-gitops
+        build: <+input>
+        depth: 0
+  stages:
+  - stage:
+      name: charts
+      identifier: charts
+      type: CI
+      spec:
+        cloneCodebase: true
+        execution:
+          steps:
+          - step:
+              type: Run
+              name: check pull request
+              identifier: check_pr
+              when:
+                stageStatus: Success
+                condition: <+codebase.build.type> == "PR"
+              spec:
+                connectorRef: account.harnessImage
+                image: alpine/helm:3.15.4
+                shell: Sh
+                command: |
+                  set -e
+                  apk add --no-cache bash git >/dev/null
+                  git config --global --add safe.directory '*'
+                  git fetch origin "+refs/heads/<+codebase.targetBranch>:refs/remotes/origin/<+codebase.targetBranch>"
+                  bash scripts/check-version-bump.sh "origin/<+codebase.targetBranch>"
+                  for c in charts/*/; do
+                    helm lint "$c"
+                    helm template test "$c" >/dev/null
+                  done
+                resources:
+                  limits:
+                    memory: 512Mi
+                    cpu: 500m
+          - step:
+              type: Run
+              name: publish to artifactory
+              identifier: publish
+              when:
+                stageStatus: Success
+                condition: <+codebase.build.type> == "branch" && <+codebase.branch> == "main"
+              spec:
+                connectorRef: account.harnessImage
+                image: alpine/helm:3.15.4
+                shell: Sh
+                envVariables:
+                  REGISTRY: <+pipeline.variables.helmRegistry>
+                  PLAIN_HTTP: 'true'
+                command: |
+                  set -e
+                  apk add --no-cache bash >/dev/null
+                  bash scripts/publish.sh
+                resources:
+                  limits:
+                    memory: 512Mi
+                    cpu: 500m
+        infrastructure:
+          type: KubernetesDirect
+          spec:
+            connectorRef: REPLACE_K8S_CONNECTOR
+            namespace: harness-ci
+            os: Linux

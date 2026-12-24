@@ -1,0 +1,10 @@
+chartRegistry: REPLACE.jfrog.io/helm-local   # no oci:// prefix
+repoURL: https://github.com/msnops/harness-gitops.git
+configRepoURL: https://github.com/msnops/global_config.git
+revision: main
+gitopsNamespace: sys-gitops
+server: https://kubernetes.default.svc
+project: default-argocd
+environment: ""
+manualSyncEnvs: [prod]
+releases: {}

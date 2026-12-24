@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: releases.eks-ptp-nv-sit-1
+  namespace: sys-gitops
+spec:
+  project: default-argocd
+  sources:
+    - repoURL: https://github.com/msnops/harness-gitops.git
+      targetRevision: main
+      path: eks/apps/releases
+      helm:
+        valueFiles:
+          - $values/eks/clusters/eks-ptp-nv-sit-1/values/namespaces.yaml
+          - $config/cust.yml
+          - $config/releases.yml
+        parameters:
+          - {name: customerNamespaces.cluster, value: eks-ptp-nv-sit-1}
+          - {name: environment, value: sit}
+          - {name: project, value: default-argocd}
+    - repoURL: https://github.com/msnops/harness-gitops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/msnops/global_config.git
+      targetRevision: main
+      ref: config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sys-gitops
+  syncPolicy:
+    automated:
+      selfHeal: true    # no prune: removing an app needs a manual prune

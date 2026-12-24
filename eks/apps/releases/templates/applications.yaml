@@ -1,0 +1,46 @@
+{{- $v := .Values }}
+{{- $cn := required "customerNamespaces is missing" $v.customerNamespaces }}
+{{- $cluster := required "customerNamespaces.cluster is missing" $cn.cluster }}
+{{- $r := $v.releases }}
+{{- $clusterVersions := index ($r.cluster_versions | default dict) $cluster | default dict }}
+
+{{- /* 1. Apps for the entire cluster: one copy, in a namespace named after the app */}}
+{{- range $app, $pin := index ($r.cluster_apps | default dict) $cluster }}
+{{- if ne (toString $pin) "false" }}
+{{- $version := $pin }}
+{{- if eq (toString $pin) "default" }}
+{{- $version = index $clusterVersions $app | default (index (index $r.baseline $v.environment | default dict) $app) }}
+{{- end }}
+{{- include "releases.app" (dict "v" $v "app" $app "ns" $app "cluster" $cluster "env" $v.environment "version" $version) }}
+{{- end }}
+{{- end }}
+
+{{- /* 2. Apps in customer namespaces */}}
+{{- range $suffix, $key := $cn.envs }}
+{{- range $cust, $c := required "cust_summary is missing" $v.cust_summary }}
+{{- $n := $c.eks_cluster }}
+{{- if kindIs "map" $n }}{{- $n = index $n $key }}{{- end }}
+{{- if and (eq $c.platform $cn.platform) (eq $c.default_short_region $cn.region) (eq (toString ($n | default 1)) ($cluster | splitList "-" | last)) }}
+{{- range $code := index $c.env_codes $key }}
+{{- $ns := printf "%s%s%v" $cust $suffix $code }}
+{{- /* Later layers win: whole env, then customer+env, then this namespace */}}
+{{- $apps := dict }}
+{{- $layers := list (index ($r.env_apps | default dict) $key) (index ($c.apps | default dict) $key) (index ($c.apps | default dict) (printf "%s%v" $key $code)) }}
+{{- range $layer := $layers }}
+{{- range $app, $pin := $layer }}
+{{- if or (ne (toString $pin) "default") (not (hasKey $apps $app)) (eq (toString (index $apps $app)) "false") }}{{- $_ := set $apps $app (toString $pin) }}{{- end }}
+{{- end }}
+{{- end }}
+{{- range $app, $pin := $apps }}
+{{- if ne $pin "false" }}
+{{- $version := $pin }}
+{{- if eq $pin "default" }}
+{{- $version = index $clusterVersions $app | default (index (index $r.baseline $key | default dict) $app) }}
+{{- end }}
+{{- include "releases.app" (dict "v" $v "app" $app "ns" $ns "cluster" $cluster "env" $key "version" $version) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

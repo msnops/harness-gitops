@@ -20,4 +20,3 @@ nginxIngress:
 # Apps enabled for ALL clusters in uat environment
 environmentApps:
   - namespaces
-  - customer-apps

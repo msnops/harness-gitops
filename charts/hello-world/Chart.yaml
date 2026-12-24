@@ -1,0 +1,5 @@
+apiVersion: v2
+name: hello-world
+description: hello-world pilot chart
+version: 1.0.0          # chart version: what releases.yml pins
+appVersion: "1.27"      # nginx image version shipped by this chart

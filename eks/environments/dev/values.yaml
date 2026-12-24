@@ -20,7 +20,6 @@ nginxIngress:
 # Apps enabled for ALL clusters in prd environment
 environmentApps:
   - namespaces
-  - customer-apps
   - external-secrets-operator
   - platform-secrets
   - storageclass

@@ -1,0 +1,4 @@
+image:
+  repository: nginx     # point at your Artifactory Docker remote for enterprise use
+replicas: 1
+message: hello
