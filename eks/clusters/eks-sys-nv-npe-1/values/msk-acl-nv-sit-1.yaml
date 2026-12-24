@@ -1,7 +1,0 @@
-cluster:
-  name: "msk-nv-sit-1"
-  servers: "b-3.msknvsit1.jhcbwu.c18.kafka.us-east-1.amazonaws.com:9096,b-1.msknvsit1.jhcbwu.c18.kafka.us-east-1.amazonaws.com:9096,b-2.msknvsit1.jhcbwu.c18.kafka.us-east-1.amazonaws.com:9096"
-  secret: msk-sysadmin
-  users: |
-    spdwlsit1
-    spdwlsit2
