@@ -139,6 +139,26 @@ spec:
 
   templatePatch: |
     spec:
+    {{`{{- if eq .app.name "namespaces" }}`}}
+      sources:
+        - repoURL: {{ .Values.repoURL | quote }}
+          targetRevision: {{ .Values.targetRevision | default "main" | quote }}
+          path: '{{`{{ .app.chartPath }}`}}'
+          helm:
+            releaseName: '{{`{{ .app.releaseName }}`}}'
+            ignoreMissingValueFiles: false
+            valueFiles:
+              - values.yaml
+              - '$values/eks/environments/{{`{{ .cluster.environment }}`}}/values.yaml'
+              - '$values/eks/clusters/{{`{{ .cluster.name }}`}}/values/{{`{{ .app.valuesFile }}`}}'
+              - '$tfmodule/cust.yml'
+        - repoURL: {{ .Values.repoURL | quote }}
+          targetRevision: {{ .Values.targetRevision | default "main" | quote }}
+          ref: values
+        - repoURL: {{ required "moduleRepo.url is required" .Values.moduleRepo.url | quote }}
+          targetRevision: {{ .Values.moduleRepo.revision | default "main" | quote }}
+          ref: tfmodule
+    {{`{{- end }}`}}
       ignoreDifferences:
         - group: apiextensions.k8s.io
           kind: CustomResourceDefinition

@@ -1,0 +1,13 @@
+# Hand-listed namespaces
+namespaces:
+  external-secrets: {}
+  nginx-ingress: {}
+  hello-world: {}
+  devusdev: {}
+
+# Customer namespaces from global_config/cust.yml
+customerNamespaces:
+  platform: ptp
+  region: nv
+  envs:
+    dev: dev   # <namespace suffix>: <env key>

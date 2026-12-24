@@ -36,3 +36,8 @@ environmentApps: []
 # false -> force-disable this app for this cluster, even if environmentApps enables it
 # Apps not listed here simply inherit the environment's setting.
 clusterApps: {}
+
+# Repo that holds cust.yml
+moduleRepo:
+  url: https://github.com/msnops/global_config.git
+  revision: main

@@ -1,7 +1,29 @@
+{{- $all := dict }}
 {{- range $name, $cfg := .Values.namespaces }}
+{{- $_ := set $all $name true }}
+{{- end }}
+
+{{- /* Customer namespaces, only for clusters that set customerNamespaces */}}
+{{- with .Values.customerNamespaces }}
+{{- $summary := required "cust.yml has no cust_summary key, or was not loaded" $.Values.cust_summary }}
+{{- range $suffix, $key := .envs }}
+{{- range $cust, $c := $summary }}
+{{- /* A cluster only takes customers of its own platform and region */}}
+{{- if and (eq $c.platform $.Values.customerNamespaces.platform) (eq $c.default_short_region $.Values.customerNamespaces.region) }}
+{{- range $code := index $c.env_codes $key }}
+{{- $_ := set $all (printf "%s%s%v" $cust $suffix $code) true }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- range $name := keys $all | sortAlpha }}
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: {{ $name }}
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 {{- end }}

@@ -1,3 +1,11 @@
+# Hand-listed namespaces
 namespaces:
   hello-world: {}
   sngsit1: {}
+
+# Customer namespaces from global_config/cust.yml
+customerNamespaces:
+  platform: ptp
+  region: nv
+  envs:
+    sit: sit   # <namespace suffix>: <env key>
