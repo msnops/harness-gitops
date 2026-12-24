@@ -147,6 +147,9 @@ spec:
           helm:
             releaseName: '{{`{{ .app.releaseName }}`}}'
             ignoreMissingValueFiles: false
+            parameters:
+              - name: customerNamespaces.cluster
+                value: '{{`{{ .cluster.name }}`}}'
             valueFiles:
               - values.yaml
               - '$values/eks/environments/{{`{{ .cluster.environment }}`}}/values.yaml'

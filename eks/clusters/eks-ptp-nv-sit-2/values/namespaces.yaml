@@ -1,0 +1,5 @@
+customerNamespaces:
+  platform: ptp
+  region: nv
+  envs:
+    sit: sit   # <namespace suffix>: <env key>
