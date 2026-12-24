@@ -2,7 +2,7 @@ cluster:
   name: eks-ptp-nv-sit-1
   environment: sit
   server: https://kubernetes.default.svc
-  project: eks-ptp-nv-sit-1-project
+  project: default-argocd
   gitopsAgentId: eks_ptp_nv_sit_1_gitops_agent
   
 # Comma-separated list from environment (loaded at runtime)
