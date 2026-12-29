@@ -1,7 +1,7 @@
 # How a customer namespace in cust.yml becomes a certificate. One per namespace, e.g. dwlsit2.
 envs: [dev, sit, prod]
-common_name: "{namespace}.lab.local"     # also: {customer} {env} {code} {platform} {region}
-sans: []                                 # e.g. ["api.{namespace}.lab.local"]
+common_name: "app.{namespace}.lab.local"     # also: {customer} {env} {code} {platform} {region}
+sans: ["api.{namespace}.lab.local"]                                 # e.g. ["api.{namespace}.lab.local"]
 certificate_type: internal               # default: internal | external; cust.yml can override
 upload_to_acm: true                      # ACM region = the customer's default_region
 vault_mount: kv
