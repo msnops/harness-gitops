@@ -74,3 +74,19 @@ pipeline:
                           done
                           kubectl -n "$NS" logs "job/$JOB" --all-containers || true
                           [[ "$STATE" == *Complete* ]]
+              - step:
+                  type: ShellScript
+                  name: Cleanup job
+                  identifier: cleanup_job
+                  timeout: 5m
+                  when:
+                    stageStatus: All      # runs after success or failure
+                  spec:
+                    shell: Bash
+                    onDelegate: true
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          kubectl -n certlab delete job "certs-<+pipeline.sequenceId>" \
+                            --ignore-not-found --wait=true
