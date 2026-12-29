@@ -2,8 +2,11 @@
 # One-time lab setup: kind + Vault (dev mode) + two PKI CAs + Kubernetes auth. Safe to re-run.
 set -euo pipefail
 
-kind get clusters | grep -qx certlab || kind create cluster --name certlab
-kubectl config use-context kind-certlab
+# USE_CURRENT_CONTEXT=1 installs into the cluster kubectl already points at (e.g. Floci EKS)
+if [ -z "${USE_CURRENT_CONTEXT:-}" ]; then
+  kind get clusters | grep -qx certlab || kind create cluster --name certlab
+  kubectl config use-context kind-certlab
+fi
 helm repo add hashicorp https://helm.releases.hashicorp.com --force-update
 helm upgrade --install vault hashicorp/vault -n vault --create-namespace \
   --set server.dev.enabled=true --set injector.enabled=false

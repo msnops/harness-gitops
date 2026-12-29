@@ -130,8 +130,8 @@ def issue(ca, store, req):
 
 
 def acm_client(client, region):
-    """EKS Pod Identity when the pod has it, otherwise short-lived credentials from Vault."""
-    if os.getenv("AWS_CONTAINER_CREDENTIALS_FULL_URI"):
+    """Pod Identity (or credentials in the environment), otherwise short-lived ones from Vault."""
+    if os.getenv("AWS_CONTAINER_CREDENTIALS_FULL_URI") or os.getenv("AWS_ACCESS_KEY_ID"):
         return boto3.client("acm", region_name=region)
     creds = client.secrets.aws.generate_credentials(name="acm-import", endpoint="sts")["data"]
     return boto3.client(

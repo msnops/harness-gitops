@@ -14,6 +14,20 @@ Copy this folder to `harness-gitops/certlab/`. `global_config` needs no new file
 5. Run the pipeline by hand, then add an env code in cust.yml and commit.
 6. Check: `kubectl -n bao-dev exec bao-dev-0 -- env BAO_NAMESPACE=sysdev1 bao kv get kv/tls/eks-ptp-nv-dev-1/dwldev1`
 
+## On Floci EKS (replaces steps 1 and 2)
+1. Copy `terraform/certlab_pod_identity.tf` into your Terraform-Azure folder and `terraform apply`.
+2. `$env:KUBECONFIG="kubeconfigs/eks-ptp-nv-dev-1"`, then in bash (WSL or Git Bash) run
+   `USE_CURRENT_CONTEXT=1 ./scripts/setup-lab.sh`. Skip `setup-aws.sh`.
+3. Install the Harness delegate in that same cluster.
+
+Floci injects the credentials and endpoint into the Job when its Pod Identity webhook and TLS
+are on. If the log shows an AWS credentials error instead, add these to the Job's `env` in
+`harness/pipeline.yaml`, using an IP address that pods can reach Floci on:
+
+    - {name: AWS_ENDPOINT_URL, value: "http://<floci-ip>:4566"}
+    - {name: AWS_ACCESS_KEY_ID, value: test}
+    - {name: AWS_SECRET_ACCESS_KEY, value: test}
+
 ## Internal or external
 The default is `certificate_type` in `certs.yaml`. Override it per customer in `cust.yml`:
 
