@@ -5,8 +5,8 @@ global:
   environment: uat
 
 vault:
-  address: https://hcv.fiscloudservices.com
-  namespacePrefix: CaaS-Parent/A18708-FIS_Post_Trade_Processing_Platform
+  address: https://hcv.msn.com
+  namespacePrefix: CaaS-Parent/A18708-msn_Post_Trade_Processing_Platform
   kvPath: kv
   kvVersion: v2
   skipTLSVerify: false
@@ -25,7 +25,7 @@ argocd:
     applications: "0"
 
 artifactory:
-  dockerRegistry: ptp-docker-snapshot-local.docker.fis.dev
+  dockerRegistry: ptp-docker-snapshot-local.docker.msn.dev
   dockerUsername: svcacct-ptp-caas-snapshot
   dockerPasswordKey: token
 

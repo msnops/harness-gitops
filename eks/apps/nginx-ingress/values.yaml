@@ -18,4 +18,4 @@ controller:
   config:
     entries:
       # the below entry is just a placeholder to move gitops status from progressing to healthy
-      external-status-address: placeholder.sp.fisglobal.com
+      external-status-address: placeholder.sp.msnglobal.com

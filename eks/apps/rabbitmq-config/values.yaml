@@ -16,5 +16,5 @@ userSecrets:
     secretName: ""
 
 image:
-  repository: "ptp-docker-dev.docker.fis.dev/systems/rabbitmq-config"
+  repository: "ptp-docker-dev.docker.msn.dev/systems/rabbitmq-config"
   pullSecret: "artifactory-regcred"

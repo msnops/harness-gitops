@@ -8,5 +8,5 @@ cronjob:
   schedule: "0 0 * * *"
 
 image:
-  repository: "ptp-docker-dev.docker.fis.dev/systems/kafka-acl"
+  repository: "ptp-docker-dev.docker.msn.dev/systems/kafka-acl"
   pullSecret: "artifactory-regcred"

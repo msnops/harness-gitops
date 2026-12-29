@@ -12,12 +12,12 @@ cluster:
   name: ""
 
 vault:
-  address: "https://hcv.fiscloudservices.com"
+  address: "https://hcv.msn.com"
   # Optional TLS settings. Keep skipTLSVerify false unless your HCV endpoint requires otherwise.
   skipTLSVerify: true
   # caCertSecretRef: "hcv-ca-cert"
-  # tlsServerName: "hcv.fiscloudservices.com"
-  namespacePrefix: CaaS-Parent/A18708-FIS_Post_Trade_Processing_Platform
+  # tlsServerName: "hcv.msn.com"
+  namespacePrefix: CaaS-Parent/A18708-msn_Post_Trade_Processing_Platform
 
 vsoInfrastructure:
   vaultConnectionName: default
