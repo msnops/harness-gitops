@@ -63,7 +63,7 @@ pipeline:
                                       - |
                                         pip install --quiet hvac cryptography pyyaml boto3
                                         cd /repo
-                                        python harness-gitops/certlab/scripts/cert_reconcile.py global_config/cust.yml harness-gitops/certlab/certs.yaml
+                                        python harness-gitops/keyfactor/scripts/cert_reconcile.py global_config/cust.yml harness-gitops/keyfactor/certs.yaml
                                     volumeMounts: [{name: repo, mountPath: /repo}]
                           JOBYAML
 
