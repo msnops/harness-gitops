@@ -1,0 +1,13 @@
+trigger:
+  name: daily renewal
+  identifier: daily_renewal
+  enabled: true
+  orgIdentifier: default
+  projectIdentifier: certlab
+  pipelineIdentifier: cert_provisioning
+  source:
+    type: Scheduled
+    spec:
+      type: Cron
+      spec:
+        expression: 0 6 * * *

@@ -1,0 +1,26 @@
+trigger:
+  name: global config push
+  identifier: global_config_push
+  enabled: true
+  orgIdentifier: default
+  projectIdentifier: certlab
+  pipelineIdentifier: cert_provisioning
+  source:
+    type: Webhook
+    spec:
+      type: Github
+      spec:
+        type: Push
+        spec:
+          connectorRef: github_lab
+          repoName: global_config
+          autoAbortPreviousExecutions: false
+          payloadConditions:
+            - key: targetBranch
+              operator: Equals
+              value: main
+            - key: changedFiles
+              operator: Equals
+              value: cust.yml
+          headerConditions: []
+          actions: []

@@ -1,0 +1,76 @@
+pipeline:
+  name: Certificate Provisioning
+  identifier: cert_provisioning
+  orgIdentifier: default
+  projectIdentifier: certlab
+  stages:
+    - stage:
+        name: Provision Certificate
+        identifier: provision
+        type: Custom
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Run reconcile job
+                  identifier: reconcile
+                  timeout: 15m
+                  spec:
+                    shell: Bash
+                    onDelegate: true
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          set -euo pipefail
+                          NS=certlab
+                          JOB="certs-<+pipeline.sequenceId>"
+
+                          kubectl -n "$NS" apply -f - <<'JOBYAML'
+                          apiVersion: batch/v1
+                          kind: Job
+                          metadata:
+                            name: certs-<+pipeline.sequenceId>
+                          spec:
+                            backoffLimit: 0
+                            activeDeadlineSeconds: 600
+                            ttlSecondsAfterFinished: 3600
+                            template:
+                              spec:
+                                restartPolicy: Never
+                                serviceAccountName: vault-auth
+                                volumes:
+                                  - name: repo
+                                    emptyDir: {}
+                                initContainers:
+                                  - name: clone
+                                    image: alpine/git
+                                    command: [sh, -ec]
+                                    args:
+                                      - |
+                                        git clone --depth 1 -b main https://github.com/msnops/global_config.git /repo/global_config
+                                        git clone --depth 1 -b main https://github.com/msnops/harness-gitops.git /repo/harness-gitops
+                                    volumeMounts: [{name: repo, mountPath: /repo}]
+                                containers:
+                                  - name: reconcile
+                                    image: python:3.12-slim
+                                    env:
+                                      - {name: VAULT_ADDR, value: "http://vault.vault.svc:8200"}
+                                      - {name: VAULT_ROLE, value: cert-issuer}
+                                    command: [sh, -ec]
+                                    args:
+                                      - |
+                                        pip install --quiet hvac cryptography pyyaml boto3
+                                        cd /repo
+                                        python harness-gitops/certlab/scripts/cert_reconcile.py global_config/cust.yml harness-gitops/certlab/certs.yaml
+                                    volumeMounts: [{name: repo, mountPath: /repo}]
+                          JOBYAML
+
+                          while true; do
+                            STATE="$(kubectl -n "$NS" get job "$JOB" -o jsonpath='{.status.conditions[?(@.status=="True")].type}')"
+                            case "$STATE" in *Complete*|*Failed*) break ;; esac
+                            sleep 5
+                          done
+                          kubectl -n "$NS" logs "job/$JOB" --all-containers || true
+                          [[ "$STATE" == *Complete* ]]
